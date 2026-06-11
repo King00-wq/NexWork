@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block title %}Company settings · NexWork{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-6 py-8">
+  <div class="mb-6">
+    <h1 class="text-xl font-semibold text-white">Company settings</h1>
+    <p class="text-sm text-gray-500 mt-0.5">Set up your company profile to attract top talent.</p>
+  </div>
+  <div class="card p-6">
+    <form method="post" enctype="multipart/form-data" class="space-y-5">
+      {% csrf_token %}
+      <div>
+        <label class="field-label">Company name</label>
+        {% render_field form.company_name class="nw-input w-full" %}
+        {% if form.company_name.errors %}<p class="text-red-400 text-xs mt-1">{{ form.company_name.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="field-label">Industry</label>
+          {% render_field form.industry class="nw-input w-full" placeholder="e.g. Software, Fintech" %}
+        </div>
+        <div>
+          <label class="field-label">Company size</label>
+          {% render_field form.company_size class="nw-input w-full" %}
+        </div>
+      </div>
+      <div>
+        <label class="field-label">Description</label>
+        {% render_field form.description class="nw-input w-full" rows="4" %}
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="field-label">Founded year</label>
+          {% render_field form.founded_year class="nw-input w-full" placeholder="e.g. 2018" %}
+        </div>
+        <div>
+          <label class="field-label">Website</label>
+          {% render_field form.website class="nw-input w-full" placeholder="https://..." %}
+        </div>
+      </div>
+      <div>
+        <label class="field-label">Logo</label>
+        {% render_field form.logo class="nw-input w-full" %}
+        {% if company.logo %}<p class="text-xs text-gray-500 mt-1">Current logo on file.</p>{% endif %}
+      </div>
+      <div class="pt-4 border-t border-white/5">
+        <button type="submit" class="btn-primary">Save company</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

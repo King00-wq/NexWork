@@ -1,0 +1,8 @@
+Django==5.0.6
+psycopg2-binary==2.9.9
+django-environ==0.11.2
+Pillow==10.3.0
+cloudinary==1.40.0
+django-cloudinary-storage==0.3.0
+django-htmx==1.18.0
+django-widget-tweaks==1.5.0

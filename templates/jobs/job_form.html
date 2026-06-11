@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block title %}{% if form.instance.pk %}Edit job{% else %}Post a job{% endif %} · NexWork{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-6 py-8">
+  <div class="mb-6">
+    <h1 class="text-xl font-semibold text-white">{% if form.instance.pk %}Edit job{% else %}Post a new job{% endif %}</h1>
+    <p class="text-gray-500 text-sm mt-0.5">Fill in the details to attract the right candidates.</p>
+  </div>
+  <div class="card p-6">
+    <form method="post">
+      {% csrf_token %}
+      <div class="space-y-5">
+        <div>
+          <label class="field-label">Job title</label>
+          {% render_field form.title class="nw-input w-full" placeholder="e.g. Senior React Developer" %}
+          {% if form.title.errors %}<p class="text-red-400 text-xs mt-1">{{ form.title.errors.0 }}</p>{% endif %}
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="field-label">Job type</label>
+            {% render_field form.job_type class="nw-input w-full" %}
+          </div>
+          <div>
+            <label class="field-label">Location type</label>
+            {% render_field form.location_type class="nw-input w-full" %}
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="field-label">Location (optional)</label>
+            {% render_field form.location class="nw-input w-full" placeholder="e.g. New York, NY" %}
+          </div>
+          <div>
+            <label class="field-label">Salary range (optional)</label>
+            {% render_field form.salary_range class="nw-input w-full" placeholder="e.g. $80k–$120k" %}
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Description</label>
+          {% render_field form.description class="nw-input w-full" rows="6" placeholder="Describe the role, responsibilities, and ideal candidate..." %}
+          {% if form.description.errors %}<p class="text-red-400 text-xs mt-1">{{ form.description.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="field-label">Requirements (optional)</label>
+          {% render_field form.requirements class="nw-input w-full" rows="4" placeholder="List specific requirements, one per line..." %}
+        </div>
+        <div>
+          <label class="field-label">Required skills</label>
+          <div class="flex flex-wrap gap-2 mt-1">
+            {% for choice in form.skills_required %}
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <div class="skill-checkbox-wrapper">
+                {{ choice.tag }}
+                <span class="skill-tag cursor-pointer hover:border-purple-500 transition-colors">{{ choice.choice_label }}</span>
+              </div>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Application deadline (optional)</label>
+          {% render_field form.deadline class="nw-input w-full" %}
+        </div>
+        <div class="flex items-center gap-2">
+          {% render_field form.is_active %}
+          <label class="text-sm text-gray-400">Make this job active and visible</label>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 mt-6 pt-5 border-t border-white/5">
+        <button type="submit" class="btn-primary">{% if form.instance.pk %}Save changes{% else %}Post job{% endif %}</button>
+        <a href="{% url 'dashboard:index' %}" class="btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

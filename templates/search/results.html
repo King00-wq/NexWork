@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Search · NexWork{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-8">
+  <div class="mb-6">
+    <h1 class="text-xl font-semibold text-white mb-4">Search</h1>
+    <form method="get" class="flex gap-2">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search jobs, people, skills..."
+             class="nw-input flex-1" autofocus />
+      <input type="hidden" name="tab" value="{{ tab }}" />
+      <button type="submit" class="btn-primary px-5">Search</button>
+    </form>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex gap-1 mb-6 border-b border-white/5">
+    {% for t, label in "jobs:Jobs,people:People,skills:Skills"|split:"," %}
+    {% with parts=t|split:":" %}
+    {% endwith %}
+    {% endfor %}
+    <a href="?q={{ query }}&tab=jobs" class="tab {% if tab == 'jobs' %}tab-active{% endif %}">Jobs</a>
+    <a href="?q={{ query }}&tab=people" class="tab {% if tab == 'people' %}tab-active{% endif %}">People</a>
+    <a href="?q={{ query }}&tab=skills" class="tab {% if tab == 'skills' %}tab-active{% endif %}">Skills</a>
+  </div>
+
+  <!-- Results -->
+  {% if query %}
+    {% if tab == 'jobs' %}
+      {% if jobs %}
+      <div class="space-y-3">
+        {% for job in jobs %}
+        <a href="{% url 'jobs:detail' job.pk %}" class="card p-4 flex items-start gap-4 hover:border-purple-500/30 transition-colors block">
+          <div class="w-10 h-10 rounded-lg bg-purple-600/20 border border-purple-500/20 flex items-center justify-center text-purple-400 font-semibold flex-shrink-0">
+            {% if job.posted_by.profile.company %}{{ job.posted_by.profile.company.company_name|first|upper }}{% else %}{{ job.posted_by.username|first|upper }}{% endif %}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="text-sm font-medium text-white">{{ job.title }}</h3>
+            <p class="text-xs text-gray-500 mt-0.5">
+              {% if job.posted_by.profile.company %}{{ job.posted_by.profile.company.company_name }} · {% endif %}
+              {{ job.get_job_type_display }} · {{ job.get_location_type_display }}
+            </p>
+            <p class="text-xs text-gray-600 mt-1 line-clamp-1">{{ job.description|truncatewords:15 }}</p>
+          </div>
+          <span class="text-xs text-gray-600 flex-shrink-0">{{ job.created_at|timesince }} ago</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-gray-500 text-sm">No jobs found for "{{ query }}".</p>
+      {% endif %}
+
+    {% elif tab == 'people' %}
+      {% if users %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {% for u in users %}
+        <a href="{% url 'profiles:public' u.username %}" class="card p-4 flex items-center gap-3 hover:border-purple-500/30 transition-colors">
+          {% if u.profile.avatar %}
+            <img src="{{ u.profile.avatar.url }}" class="w-10 h-10 rounded-full object-cover flex-shrink-0" />
+          {% else %}
+            <div class="w-10 h-10 rounded-full bg-purple-600/20 border border-purple-500/20 flex items-center justify-center text-purple-400 font-semibold flex-shrink-0">{{ u.username|first|upper }}</div>
+          {% endif %}
+          <div class="min-w-0">
+            <p class="text-sm font-medium text-white truncate">{{ u.username }}</p>
+            <p class="text-xs text-gray-500">{{ u.get_role_display }}</p>
+            {% if u.profile.bio %}<p class="text-xs text-gray-600 truncate mt-0.5">{{ u.profile.bio|truncatewords:8 }}</p>{% endif %}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-gray-500 text-sm">No people found for "{{ query }}".</p>
+      {% endif %}
+
+    {% elif tab == 'skills' %}
+      {% if skills %}
+      <div class="flex flex-wrap gap-2">
+        {% for skill in skills %}
+        <a href="?q={{ skill.name }}&tab=jobs" class="skill-tag hover:border-purple-500 transition-colors cursor-pointer">{{ skill.name }}</a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-gray-500 text-sm">No skills found for "{{ query }}".</p>
+      {% endif %}
+    {% endif %}
+  {% else %}
+  <div class="text-center py-16">
+    <p class="text-gray-600 text-sm">Enter a search term to get started.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

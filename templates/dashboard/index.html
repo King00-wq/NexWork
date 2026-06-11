@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · NexWork{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-6 py-8">
+  <div class="mb-8">
+    <h1 class="text-xl font-semibold text-white">
+      {% if user.is_client %}Your workspace{% else %}Your dashboard{% endif %}
+    </h1>
+    <p class="text-gray-500 text-sm mt-0.5">Good to see you, {{ user.username }}.</p>
+  </div>
+
+  {% if user.is_client %}
+  <!-- Client dashboard -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+    <div class="stat-card">
+      <p class="text-gray-500 text-xs uppercase tracking-wider mb-1">Jobs posted</p>
+      <p class="text-2xl font-semibold text-white">{{ total_jobs }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="text-gray-500 text-xs uppercase tracking-wider mb-1">Total applications</p>
+      <p class="text-2xl font-semibold text-white">{{ total_applications }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="text-gray-500 text-xs uppercase tracking-wider mb-1">Pending review</p>
+      <p class="text-2xl font-semibold text-purple-400">{{ pending_applications }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Jobs list -->
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-medium text-white">Your jobs</h2>
+        <a href="{% url 'jobs:create' %}" class="btn-ghost text-xs">+ Post job</a>
+      </div>
+      {% if jobs %}
+      <div class="space-y-2">
+        {% for job in jobs %}
+        <div class="flex items-center justify-between py-2.5 border-b border-white/5 last:border-0">
+          <div>
+            <a href="{% url 'jobs:detail' job.pk %}" class="text-sm text-white hover:text-purple-400 transition-colors font-medium">{{ job.title }}</a>
+            <p class="text-xs text-gray-500 mt-0.5">{{ job.app_count }} applicant{{ job.app_count|pluralize }} · {{ job.created_at|timesince }} ago</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-xs {% if job.is_active %}bg-emerald-500/10 text-emerald-400{% else %}bg-gray-800 text-gray-500{% endif %}">
+              {% if job.is_active %}Active{% else %}Closed{% endif %}
+            </span>
+            <a href="{% url 'jobs:edit' job.pk %}" class="text-gray-600 hover:text-gray-300 transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-8">
+        <p class="text-gray-600 text-sm">No jobs posted yet.</p>
+        <a href="{% url 'jobs:create' %}" class="btn-primary mt-3 text-xs inline-block">Post your first job</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Recent applications -->
+    <div class="card p-5">
+      <h2 class="text-sm font-medium text-white mb-4">Recent applications</h2>
+      {% if recent_applications %}
+      <div class="space-y-2">
+        {% for app in recent_applications %}
+        <div class="flex items-center justify-between py-2.5 border-b border-white/5 last:border-0">
+          <div class="flex items-center gap-3">
+            {% if app.applicant.profile.avatar %}
+              <img src="{{ app.applicant.profile.avatar.url }}" class="w-7 h-7 rounded-full object-cover" />
+            {% else %}
+              <div class="w-7 h-7 rounded-full bg-purple-600/20 flex items-center justify-center text-purple-400 text-xs font-medium">{{ app.applicant.username|first|upper }}</div>
+            {% endif %}
+            <div>
+              <a href="{% url 'profiles:public' app.applicant.username %}" class="text-sm text-white hover:text-purple-400 transition-colors">{{ app.applicant.username }}</a>
+              <p class="text-xs text-gray-500">{{ app.job.title }}</p>
+            </div>
+          </div>
+          <form method="post" action="{% url 'jobs:update_status' app.pk %}">
+            {% csrf_token %}
+            <select name="status" onchange="this.form.submit()" class="text-xs bg-[#111] border border-white/10 rounded-md px-2 py-1 text-gray-400 focus:outline-none focus:border-purple-500">
+              {% for val, label in app.get_status_display|yesno:"," %}{% endfor %}
+              <option value="pending" {% if app.status == 'pending' %}selected{% endif %}>Pending</option>
+              <option value="reviewed" {% if app.status == 'reviewed' %}selected{% endif %}>Reviewed</option>
+              <option value="accepted" {% if app.status == 'accepted' %}selected{% endif %}>Accepted</option>
+              <option value="rejected" {% if app.status == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-gray-600 text-sm text-center py-8">No applications yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% else %}
+  <!-- Freelancer dashboard -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+    <div class="stat-card">
+      <p class="text-gray-500 text-xs uppercase tracking-wider mb-1">Applied</p>
+      <p class="text-2xl font-semibold text-white">{{ total_applications }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="text-gray-500 text-xs uppercase tracking-wider mb-1">Pending</p>
+      <p class="text-2xl font-semibold text-amber-400">{{ pending }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="text-gray-500 text-xs uppercase tracking-wider mb-1">Accepted</p>
+      <p class="text-2xl font-semibold text-emerald-400">{{ accepted }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Applications -->
+    <div class="card p-5">
+      <h2 class="text-sm font-medium text-white mb-4">Your applications</h2>
+      {% if applications %}
+      <div class="space-y-2">
+        {% for app in applications %}
+        <div class="flex items-center justify-between py-2.5 border-b border-white/5 last:border-0">
+          <div>
+            <a href="{% url 'jobs:detail' app.job.pk %}" class="text-sm text-white hover:text-purple-400 transition-colors font-medium">{{ app.job.title }}</a>
+            <p class="text-xs text-gray-500 mt-0.5">
+              {% if app.job.posted_by.profile.company %}{{ app.job.posted_by.profile.company.company_name }} · {% endif %}
+              {{ app.applied_at|timesince }} ago
+            </p>
+          </div>
+          <span class="status-badge status-{{ app.status }}">{{ app.get_status_display }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-8">
+        <p class="text-gray-600 text-sm">No applications yet.</p>
+        <a href="{% url 'jobs:list' %}" class="btn-primary mt-3 text-xs inline-block">Browse jobs</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Saved jobs -->
+    <div class="card p-5">
+      <h2 class="text-sm font-medium text-white mb-4">Saved jobs</h2>
+      {% if saved_jobs %}
+      <div class="space-y-2">
+        {% for saved in saved_jobs %}
+        <div class="flex items-center justify-between py-2.5 border-b border-white/5 last:border-0">
+          <div>
+            <a href="{% url 'jobs:detail' saved.job.pk %}" class="text-sm text-white hover:text-purple-400 transition-colors font-medium">{{ saved.job.title }}</a>
+            <p class="text-xs text-gray-500 mt-0.5">{{ saved.job.get_job_type_display }} · {{ saved.job.get_location_type_display }}</p>
+          </div>
+          <span class="text-xs text-gray-500">{{ saved.saved_at|timesince }} ago</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-gray-600 text-sm text-center py-8">No saved jobs.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
