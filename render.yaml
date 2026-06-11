@@ -2,7 +2,7 @@ services:
   - type: web
     name: nexwork
     env: python
-    buildCommand: pip install -r requirements/production.txt && python manage.py collectstatic --noinput && python manage.py migrate
+    buildCommand: pip install -r requirements/production.txt && python manage.py migrate && python manage.py collectstatic --noinput
     startCommand: gunicorn config.wsgi --log-file -
     envVars:
       - key: DJANGO_SETTINGS_MODULE
